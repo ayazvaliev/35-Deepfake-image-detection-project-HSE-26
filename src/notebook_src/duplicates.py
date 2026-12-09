@@ -1,5 +1,6 @@
 import hashlib
 from io import BytesIO
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -145,3 +146,30 @@ def clean_split(hashes, confirmed, split, sources):
 
 def clean_test(hashes, confirmed):
     return clean_split(hashes, confirmed, "test", ["train", "valid"])
+
+
+# valid drops groups touching train, test drops groups touching train or valid; then one image per group
+def splits_140k():
+    index = pd.read_csv(PROCESSED_DIR / "index.csv")
+    groups = pd.read_csv(PROCESSED_DIR / "dup_groups.csv")
+    data = index[index["dataset"] == "140k"].merge(groups[["path", "group_id"]], on="path")
+    seen = {split: set(data.loc[data["split"] == split, "group_id"]) for split in SPLIT_ORDER}
+    keep = ((data["split"] == "train")
+            | ((data["split"] == "valid") & ~data["group_id"].isin(seen["train"]))
+            | ((data["split"] == "test") & ~data["group_id"].isin(seen["train"] | seen["valid"])))
+    data = data[keep].sort_values("path").drop_duplicates(["split", "group_id"])
+    return data.rename(columns={"split": "part"})[["path", "label", "part"]].reset_index(drop=True)
+
+
+def test_pack_140k(splits, out_dir, n=2000, seed=42):
+    out_dir.mkdir(parents=True, exist_ok=True)
+    sample = splits[splits["part"] == "test"].groupby("label").sample(n, random_state=seed)
+    rows = []
+    for path, label in zip(sample["path"], sample["label"]):
+        name = f"{'fake' if label else 'real'}_{Path(path).stem}.png"
+        with Image.open(RAW_DIR / path) as image:
+            image.convert("RGB").save(out_dir / name)
+        rows.append({"filename": name, "label": label, "generator": "StyleGAN" if label else ""})
+    labels = pd.DataFrame(rows)
+    labels.to_csv(out_dir / "labels.csv", index=False)
+    return labels
