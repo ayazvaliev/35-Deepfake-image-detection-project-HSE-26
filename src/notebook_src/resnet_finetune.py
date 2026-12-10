@@ -1,3 +1,4 @@
+import os
 import random
 from pathlib import Path
 
@@ -16,6 +17,8 @@ from .of_baseline import color_jitter, device, jpeg, resize, resnet, to_tensor
 
 AUGMENTATIONS = ["none", "flip", "jpeg", "scale", "blur", "color", "all"]
 FRACTIONS = [0.1, 0.25, 0.5, 1.0]
+# with 2 workers JPEG decoding starves the GPU
+NUM_WORKERS = min(8, os.cpu_count() or 2)
 
 
 def set_seed(seed):
@@ -79,7 +82,7 @@ def seed_worker(_):
     info.dataset.rng = np.random.default_rng(torch.initial_seed() % 2**32)
 
 
-def make_loader(images, rows, targets, augmentation="none", balanced=False, seed=42, batch_size=64, num_workers=2,
+def make_loader(images, rows, targets, augmentation="none", balanced=False, seed=42, batch_size=64, num_workers=NUM_WORKERS,
                 jpeg_quality=None):
     dataset = FaceDataset(images, rows, targets, augmentation, seed, jpeg_quality)
     generator = torch.Generator().manual_seed(seed)
@@ -148,7 +151,7 @@ def predict(model, batches):
     return np.concatenate(scores)
 
 
-def score_images(weights_path, images, jpeg_quality=None, batch_size=64, num_workers=2):
+def score_images(weights_path, images, jpeg_quality=None, batch_size=64, num_workers=NUM_WORKERS):
     model = build_model()
     model.load_state_dict(torch.load(weights_path, map_location=device(), weights_only=True))
     rows = np.arange(len(images))
@@ -172,7 +175,7 @@ def train_epoch(model, batches, optimizer, criterion):
 
 
 def finetune(images, table, augmentation="flip", fraction=1.0, seed=42, out_dir="results/finetune",
-             epochs=6, batch_size=64, num_workers=2):
+             epochs=6, batch_size=64, num_workers=NUM_WORKERS):
     set_seed(seed)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -205,7 +208,7 @@ def finetune(images, table, augmentation="flip", fraction=1.0, seed=42, out_dir=
     return evaluate(table, evaluation, scores, out_dir, name).assign(augmentation=augmentation, fraction=fraction, seed=seed)
 
 
-def embeddings(images, rows, targets, batch_size=64, num_workers=2):
+def embeddings(images, rows, targets, batch_size=64, num_workers=NUM_WORKERS):
     model = resnet()
     model.fc = torch.nn.Identity()
     model.to(device()).eval()
@@ -216,7 +219,7 @@ def embeddings(images, rows, targets, batch_size=64, num_workers=2):
     return np.concatenate(vectors)
 
 
-def linear_probe(images, table, fractions=(1.0,), seed=42, out_dir="results/finetune", batch_size=64, num_workers=2):
+def linear_probe(images, table, fractions=(1.0,), seed=42, out_dir="results/finetune", batch_size=64, num_workers=NUM_WORKERS):
     set_seed(seed)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
