@@ -45,7 +45,15 @@
         "unknown": 69294
       },
       "zip64": true,
-      "complete_original_partition": true
+      "complete_original_partition": true,
+      "drive": {
+        "file_id": "1UeYs-u4QhbuBYty_VqeMw9Fp2ryHwBPS",
+        "folder_id": "1p519Z2qC8cVKsSIYozEnALyePu-u8Is9",
+        "url": "https://drive.google.com/file/d/1UeYs-u4QhbuBYty_VqeMw9Fp2ryHwBPS/view?usp=drivesdk",
+        "md5": "a02ba44b2ca5feb3c19a2a8db65c2e40",
+        "server_sha256": "787ef08da12f4e7b710d007078ce78cb56ad4577c6495b521c8feb770e7e38b7",
+        "verified": true
+      }
     },
     {
       "dataset": "mffi",
@@ -62,7 +70,15 @@
         "unknown": 14849
       },
       "zip64": false,
-      "complete_original_partition": true
+      "complete_original_partition": true,
+      "drive": {
+        "file_id": "12-i7l4WdIWSmugWFrOhq5Bfu1LoV1NhE",
+        "folder_id": "1p519Z2qC8cVKsSIYozEnALyePu-u8Is9",
+        "url": "https://drive.google.com/file/d/12-i7l4WdIWSmugWFrOhq5Bfu1LoV1NhE/view?usp=drivesdk",
+        "md5": "81c370371cdc730778b508ae55d8492c",
+        "server_sha256": "bd6ff22abf2a4148aa9df2f3a2b7c3e78ce6654ab5e099031e3e2d231bbd0840",
+        "verified": true
+      }
     },
     {
       "dataset": "mffi",
@@ -79,7 +95,15 @@
         "unknown": 14848
       },
       "zip64": false,
-      "complete_original_partition": true
+      "complete_original_partition": true,
+      "drive": {
+        "file_id": "1tID6ZZhjvjKAqGMVPWW3Tj2bbKGVbHwE",
+        "folder_id": "1sHWAdVj2FZBrrXGXbPuyfWfqeHFLT6jP",
+        "url": "https://drive.google.com/file/d/1tID6ZZhjvjKAqGMVPWW3Tj2bbKGVbHwE/view?usp=drivesdk",
+        "md5": "6e28b241a0b5417d7dbbcc6088178004",
+        "server_sha256": "ec0448fc1f8ff740ca30aed83bd1a6c9123e6274b0f4af41a157d0112058bb22",
+        "verified": true
+      }
     },
     {
       "dataset": "df40",
@@ -112,7 +136,23 @@
         "collabdiff": 24
       },
       "zip64": false,
-      "complete_original_partition": false
+      "complete_original_partition": false,
+      "drive": {
+        "file_id": "1iDVGcpDcP-j2i2rqmf5D9YlUqOkED2xp",
+        "folder_id": "1sHWAdVj2FZBrrXGXbPuyfWfqeHFLT6jP",
+        "url": "https://drive.google.com/file/d/1iDVGcpDcP-j2i2rqmf5D9YlUqOkED2xp/view?usp=drivesdk",
+        "md5": "622169dd98324767a2da83598bf7e4ae",
+        "server_sha256": "17b157c07ae8b0c2c5d3a400d516d135f371738063fcff111c40c0b22e74764f",
+        "verified": true
+      }
     }
-  ]
+  ],
+  "google_drive": {
+    "root_folder_id": "1fE8xB_Dz32OR4Hp7Zmr9etC5PCgdLHAM",
+    "test_packs_folder_id": "1sHWAdVj2FZBrrXGXbPuyfWfqeHFLT6jP",
+    "mffi_splits_folder_id": "1p519Z2qC8cVKsSIYozEnALyePu-u8Is9",
+    "verified_at_utc": "2026-12-10T10:28:54Z",
+    "verification_receipt_sha256": "788e36d2438a40b21052ec18e2741d016e1e4a9a894d7f6fe92289f2ef6d44d4",
+    "independent_verification_receipt_sha256": "93066304cb97cedbd8bbf72429bf22e398c36cd9dec63cbef4e2e2b2fb4ee116"
+  }
 }
