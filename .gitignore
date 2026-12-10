@@ -25,3 +25,5 @@ logs/
 results/
 
 data/group_cache/
+
+data/test_packs/

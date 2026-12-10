@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "source_manifest": "composite_full_splits.tsv.gz",
+  "source_manifest_sha256": "762ce7c0fa8db865cc4171a61dc1a5926b56c5eff8fdf0c65da4fc6b21c6f16f",
+  "df40_selection": "df40_test_selection.parquet",
+  "df40_selection_sha256": "d87edb42bd6ecec524654272bca3d4f03d667d14f035e391b7ada95d1f6a87df",
+  "unit": "face_crop",
+  "format": "PNG",
+  "size": [
+    256,
+    256
+  ],
+  "color_mode": "RGB",
+  "labels_csv_columns": [
+    "filename",
+    "label",
+    "generator"
+  ],
+  "labels": {
+    "0": "real",
+    "1": "fake"
+  },
+  "real_generator": "",
+  "unknown_fake_generator": "unknown",
+  "mffi_resampled": false,
+  "neural_inference_rerun": false,
+  "crop_pixels": "identical to recorded preprocessing crop_sha256",
+  "independent_validation": "every PNG, labels, original split membership, pixel SHA256, ZIP CRC and ZIP64",
+  "validation_receipt_sha256": "7f91d468d900c0bbda9ce7b0b3d981b8245d49100d6f4354e044f16c89b15010",
+  "total_images": 177851,
+  "total_bytes": 13780326274,
+  "archives": [
+    {
+      "dataset": "mffi",
+      "partition": "train",
+      "filename": "mffi_train.zip",
+      "bytes": 9529580135,
+      "sha256": "787ef08da12f4e7b710d007078ce78cb56ad4577c6495b521c8feb770e7e38b7",
+      "images": 122987,
+      "class_counts": {
+        "0": 53693,
+        "1": 69294
+      },
+      "fake_generator_counts": {
+        "unknown": 69294
+      },
+      "zip64": true,
+      "complete_original_partition": true
+    },
+    {
+      "dataset": "mffi",
+      "partition": "validate",
+      "filename": "mffi_validate.zip",
+      "bytes": 2039084406,
+      "sha256": "bd6ff22abf2a4148aa9df2f3a2b7c3e78ce6654ab5e099031e3e2d231bbd0840",
+      "images": 26355,
+      "class_counts": {
+        "0": 11506,
+        "1": 14849
+      },
+      "fake_generator_counts": {
+        "unknown": 14849
+      },
+      "zip64": false,
+      "complete_original_partition": true
+    },
+    {
+      "dataset": "mffi",
+      "partition": "test",
+      "filename": "mffi_test.zip",
+      "bytes": 2041366141,
+      "sha256": "ec0448fc1f8ff740ca30aed83bd1a6c9123e6274b0f4af41a157d0112058bb22",
+      "images": 26354,
+      "class_counts": {
+        "0": 11506,
+        "1": 14848
+      },
+      "fake_generator_counts": {
+        "unknown": 14848
+      },
+      "zip64": false,
+      "complete_original_partition": true
+    },
+    {
+      "dataset": "df40",
+      "partition": "test",
+      "filename": "test_pack_df40.zip",
+      "bytes": 170295592,
+      "sha256": "17b157c07ae8b0c2c5d3a400d516d135f371738063fcff111c40c0b22e74764f",
+      "images": 2155,
+      "class_counts": {
+        "0": 155,
+        "1": 2000
+      },
+      "fake_generator_counts": {
+        "stable_diffusion_2_1": 162,
+        "vqgan": 162,
+        "stylegan_xl": 162,
+        "dit_xl_2": 163,
+        "rddm": 163,
+        "midjourney_v6": 15,
+        "ddim": 162,
+        "pixart_alpha": 162,
+        "stylegan2": 162,
+        "sit_xl_2": 162,
+        "stargan_v2": 38,
+        "styleclip": 68,
+        "stylegan3": 162,
+        "e4e": 162,
+        "stylegan": 24,
+        "stargan": 47,
+        "collabdiff": 24
+      },
+      "zip64": false,
+      "complete_original_partition": false
+    }
+  ]
+}

@@ -88,7 +88,7 @@ class CountedSource:
         return block
 
 
-def recover(root, probe_bytes=8_000_000_000):
+def recover(root, probe_bytes=8_000_000_000, request_get=None):
     root = Path(root).resolve()
     population = pd.read_parquet(root / 'inventory.parquet', columns=[
         'archive_member', 'archive_partition', 'native_method', 'zip_crc32', 'uncompressed_bytes'])
@@ -157,7 +157,7 @@ def recover(root, probe_bytes=8_000_000_000):
         return 0
     save()
     try:
-        with requests.get(SOURCE_URL + '?download=1&probe=' + uuid.uuid4().hex,
+        with (request_get or requests.get)(SOURCE_URL + '?download=1&probe=' + uuid.uuid4().hex,
                           headers={'Accept-Encoding': 'identity'}, stream=True, timeout=(30, 180)) as response:
             response.raise_for_status()
             if response.status_code != 200 or 'text/html' in response.headers.get('Content-Type', '').lower():

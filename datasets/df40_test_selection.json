@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "selection": "df40_test_selection.parquet",
+  "selection_file_sha256": "d87edb42bd6ecec524654272bca3d4f03d667d14f035e391b7ada95d1f6a87df",
+  "selection_semantic_sha256": "77e6bf9e8253d9131e4490313b0eb0057819f36670ddb6f85ab9b957400ea212",
+  "source_manifest_sha256": "762ce7c0fa8db865cc4171a61dc1a5926b56c5eff8fdf0c65da4fc6b21c6f16f",
+  "parent_master_selection_parquet_sha256": "f5661f5da00c856b2829f65399f2d5c1b9d84dc5f2a46382ef9485a0d5fd3bfc",
+  "seed": 42,
+  "selection_mode": "existing_fixed_df40_test_rows_without_resampling",
+  "class_counts": [
+    {
+      "dataset": "df40",
+      "partition": "test",
+      "target": 0,
+      "rows": 155
+    },
+    {
+      "dataset": "df40",
+      "partition": "test",
+      "target": 1,
+      "rows": 2000
+    }
+  ],
+  "df40_fake_method_quotas": {
+    "CollabDiff": 24,
+    "DiT": 163,
+    "MidJourney": 15,
+    "RDDM": 163,
+    "SiT": 162,
+    "StyleGAN2": 162,
+    "StyleGAN3": 162,
+    "StyleGANXL": 162,
+    "VQGAN": 162,
+    "ddim": 162,
+    "e4e": 162,
+    "pixart": 162,
+    "sd2.1": 162,
+    "stargan": 47,
+    "starganv2": 38,
+    "styleclip": 68,
+    "whichfaceisreal": 24
+  },
+  "train_validation_overlaps": {
+    "group_id": 0,
+    "image_sha256": 0,
+    "decoded_sha256": 0,
+    "crop_sha256": 0
+  },
+  "rows": 2155,
+  "unit": "face_crop",
+  "source_and_crop_pixels_included": false
+}
