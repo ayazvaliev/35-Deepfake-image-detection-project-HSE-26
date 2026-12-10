@@ -27,8 +27,8 @@
   "crop_pixels": "identical to recorded preprocessing crop_sha256",
   "independent_validation": "every PNG, labels, original split membership, pixel SHA256, ZIP CRC and ZIP64",
   "validation_receipt_sha256": "7f91d468d900c0bbda9ce7b0b3d981b8245d49100d6f4354e044f16c89b15010",
-  "total_images": 177851,
-  "total_bytes": 13780326274,
+  "total_images": 181851,
+  "total_bytes": 14120951360,
   "archives": [
     {
       "dataset": "mffi",
@@ -145,6 +145,34 @@
         "server_sha256": "17b157c07ae8b0c2c5d3a400d516d135f371738063fcff111c40c0b22e74764f",
         "verified": true
       }
+    },
+    {
+      "dataset": "openforensics",
+      "partition": "test",
+      "filename": "test_pack_openforensics.zip",
+      "bytes": 340625086,
+      "sha256": "7005de57a8e35318910bf57f72e7c1e2949ac7f9c3f05099cab25838d26090be",
+      "images": 4000,
+      "class_counts": {
+        "0": 2000,
+        "1": 2000
+      },
+      "fake_generator_counts": {
+        "unknown": 2000
+      },
+      "zip64": false,
+      "complete_original_partition": false,
+      "fixed_test_subset": true,
+      "validation_receipt_sha256": "8d7ed01d3fe67894f8a6a05653acabfa606b38edb44bff4532fcca149544b86e",
+      "raw_pixel_chain_receipt_sha256": "e47eb70aa8d93206ba8a6b4ce3469813d421ae1a6487cdd179b0683bbc2a01f7",
+      "drive": {
+        "file_id": "1Nh7ZXQweT5SwhHLCzxzwc9ztoCp5dQS_",
+        "folder_id": "1sHWAdVj2FZBrrXGXbPuyfWfqeHFLT6jP",
+        "url": "https://drive.google.com/file/d/1Nh7ZXQweT5SwhHLCzxzwc9ztoCp5dQS_/view?usp=drivesdk",
+        "md5": "67e3194c99327de3eb2e145392b0ac03",
+        "server_sha256": "7005de57a8e35318910bf57f72e7c1e2949ac7f9c3f05099cab25838d26090be",
+        "verified": true
+      }
     }
   ],
   "google_drive": {
@@ -153,6 +181,11 @@
     "mffi_splits_folder_id": "1p519Z2qC8cVKsSIYozEnALyePu-u8Is9",
     "verified_at_utc": "2026-12-10T10:28:54Z",
     "verification_receipt_sha256": "788e36d2438a40b21052ec18e2741d016e1e4a9a894d7f6fe92289f2ef6d44d4",
-    "independent_verification_receipt_sha256": "93066304cb97cedbd8bbf72429bf22e398c36cd9dec63cbef4e2e2b2fb4ee116"
-  }
+    "independent_verification_receipt_sha256": "93066304cb97cedbd8bbf72429bf22e398c36cd9dec63cbef4e2e2b2fb4ee116",
+    "openforensics_verified_at_utc": "2026-12-10T19:30:14Z",
+    "openforensics_verification_receipt_sha256": "bfbbc9363656e5624df3096d7bf1694d41d8f588397c675fa94512a6794c89b2",
+    "openforensics_independent_verification_receipt_sha256": "e8a7e7548f287e122ea5fcc3f60be6f4c92dc98ac3d299702b3279c9ce15c2e0"
+  },
+  "openforensics_selection": "openforensics_test_selection.parquet",
+  "openforensics_selection_sha256": "27ff28efd95ea6b95714d9db8ca1c3eef25752abe6d4afd8136efa894b02305e"
 }

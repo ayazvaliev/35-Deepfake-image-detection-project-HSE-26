@@ -199,7 +199,7 @@ def validate_png(archive, name, frozen):
 
 def validate_pack(archive_path, selection_path, frozen_path, dataset, partition, workers=8,
                   expected_rows=None, require_full_partition=False):
-    if dataset not in {"df40", "mffi"} or partition not in {"train", "validate", "test"}:
+    if dataset not in {"df40", "mffi", "openforensics"} or partition not in {"train", "validate", "test"}:
         raise ValueError("Unsupported final dataset or partition")
     if not 1 <= workers <= 32:
         raise ValueError("Use 1..32 validation workers")
@@ -332,7 +332,7 @@ def main():
     parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--selection", type=Path, required=True)
     parser.add_argument("--frozen-manifest", type=Path, required=True)
-    parser.add_argument("--dataset", choices=("df40", "mffi"), required=True)
+    parser.add_argument("--dataset", choices=("df40", "mffi", "openforensics"), required=True)
     parser.add_argument("--partition", choices=("train", "validate", "test"), required=True)
     parser.add_argument("--expected-rows", type=int)
     parser.add_argument("--require-full-partition", action="store_true")

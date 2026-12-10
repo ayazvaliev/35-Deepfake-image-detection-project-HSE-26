@@ -398,6 +398,46 @@ class DriveUploadTests(unittest.TestCase):
         self.assertEqual(resumed["files"][0]["expected_upload_uuid"], first["files"][0]["expected_upload_uuid"])
         self.assertEqual(len(self.fake.writes), writes)
 
+    def test_openforensics_profile_uploads_to_test_folder_without_mffi_and_reuses_existing_file(self):
+        path = self.root / "test_pack_openforensics.zip"
+        value = b"openforensics" * 50000
+        path.write_bytes(value)
+        row = {"dataset": "openforensics", "partition": "test", "filename": path.name,
+               "final_path": str(path), "bytes": len(value), "sha256": hashlib.sha256(value).hexdigest()}
+        self.manifest.write_text(json.dumps({"files": [row]}))
+        result = self.upload(profile="openforensics")
+        self.assertTrue(result["complete"])
+        self.assertEqual(result["archives"], 1)
+        self.assertEqual(result["files"][0]["folder_id"], TEST_FOLDER)
+        self.assertEqual(result["files"][0]["server_sha256"], row["sha256"])
+        self.assertEqual(len([item for item in self.fake.creates if item[0] == "folder"]), 0)
+        writes = len(self.fake.writes)
+        self.fake.available = 0
+        repeated = self.upload(profile="openforensics")
+        self.assertEqual(repeated["files"][0]["id"], result["files"][0]["id"])
+        self.assertEqual(len(self.fake.writes), writes)
+        state = json.loads(self.state.read_text())
+        self.assertEqual(state["binding"]["profile"], "openforensics")
+
+    def test_openforensics_profile_rejects_other_archives_and_incomplete_selection(self):
+        with self.assertRaisesRegex(DriveError, "selected profile"):
+            self.upload(profile="openforensics")
+        path = self.root / "test_pack_openforensics.zip"
+        value = b"openforensics"
+        path.write_bytes(value)
+        row = {"dataset": "openforensics", "partition": "test", "filename": path.name,
+               "final_path": str(path), "bytes": len(value), "sha256": hashlib.sha256(value).hexdigest()}
+        self.manifest.write_text(json.dumps({"files": [row]}))
+        with self.assertRaisesRegex(DriveError, "selected profile"):
+            self.upload()
+        with self.assertRaisesRegex(DriveError, "selected profile"):
+            self.upload(profile="openforensics", only=["mffi_test.zip"])
+        self.manifest.write_text(json.dumps({"files": []}))
+        with self.assertRaisesRegex(DriveError, "all expected archives"):
+            self.upload(profile="openforensics")
+        self.assertEqual(self.fake.creates, [])
+        self.assertEqual(self.fake.writes, [])
+
 
 if __name__ == "__main__":
     unittest.main()

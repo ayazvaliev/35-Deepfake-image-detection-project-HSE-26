@@ -3,6 +3,8 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import io
 import json
+import subprocess
+import sys
 from pathlib import Path
 import tempfile
 import unittest
@@ -158,6 +160,43 @@ class PackValidationTests(unittest.TestCase):
             with ThreadPoolExecutor(max_workers=3) as executor:
                 list(executor.map(lambda value: save_receipt(value, output), records))
             self.assertEqual(set(json.loads(output.read_text())["packs"]), {"mffi:train", "mffi:validate", "mffi:test"})
+
+    def test_openforensics_cli_balanced_faces_and_cross_dataset_near_copy_groups(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            archive, selected, frozen, frame, pixels = fixture(root)
+            faces = frame.loc[[0, 1, 3, 4]].copy()
+            faces["filename"] = ["test/" + name.split("/", 1)[1] for name in faces.filename]
+            faces["partition"] = "test"
+            faces["dataset"] = "openforensics"
+            faces["sample_id"] = faces.sample_id.str.replace("mffi:", "openforensics:", regex=False)
+            faces["image_sample_id"] = faces.image_sample_id.str.replace("mffi:", "openforensics:", regex=False)
+            faces.to_parquet(selected, index=False)
+            archive = root / "test_pack_openforensics.zip"
+            write_zip(archive, faces, pixels)
+            old_train_copy = faces.iloc[0].to_dict()
+            old_train_copy.update(dataset="mffi", partition="train", sample_id="mffi:old-train-copy",
+                                  image_sample_id="mffi:old-train-source", image_sha256=digest("other-source-bytes"),
+                                  decoded_sha256=digest("other-decoded-pixels"), crop_sha256=digest("other-crop-pixels"))
+            pd.concat([faces, pd.DataFrame([old_train_copy])]).to_csv(frozen, sep="\t", index=False, compression="gzip")
+            with self.assertRaisesRegex(ValueError, "Cross-partition") as caught:
+                validate_pack(archive, selected, frozen, "openforensics", "test")
+            self.assertIn("'group_id': 1", str(caught.exception))
+            self.assertIn("'image_sha256': 0", str(caught.exception))
+            self.assertIn("'decoded_sha256': 0", str(caught.exception))
+            self.assertIn("'crop_sha256': 0", str(caught.exception))
+            faces.to_csv(frozen, sep="\t", index=False, compression="gzip")
+            output = root / "of_validation.json"
+            command = [sys.executable, str(Path(__file__).resolve().parents[1] / "scripts/validate_test_packs.py"),
+                       "--archive", str(archive), "--selection", str(selected), "--frozen-manifest", str(frozen),
+                       "--dataset", "openforensics", "--partition", "test", "--expected-rows", "4",
+                       "--workers", "2", "--output", str(output)]
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            record = json.loads(output.read_text())["packs"]["openforensics:test"]
+            self.assertEqual(record["class_counts"], {"0": 2, "1": 2})
+            self.assertEqual(record["all_png_checked"], 4)
+            self.assertTrue(all(value == 0 for value in record["cross_partition_overlaps"].values()))
 
     def test_zip64_entry_accounting_above_65535(self):
         with tempfile.TemporaryDirectory() as temporary:

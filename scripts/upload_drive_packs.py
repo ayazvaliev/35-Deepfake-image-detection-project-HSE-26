@@ -23,6 +23,7 @@ TEST_FOLDER = "1sHWAdVj2FZBrrXGXbPuyfWfqeHFLT6jP"
 FIELDS = "id,name,mimeType,parents,size,md5Checksum,sha256Checksum,appProperties,trashed,webViewLink,capabilities(canAddChildren)"
 FOLDER = "application/vnd.google-apps.folder"
 EXPECTED = {("df40", "test"): "test_pack_df40.zip", **{("mffi", part): f"mffi_{part}.zip" for part in ("train", "validate", "test")}}
+PROFILES = {"composite": EXPECTED, "openforensics": {("openforensics", "test"): "test_pack_openforensics.zip"}}
 
 
 class DriveError(RuntimeError):
@@ -188,7 +189,8 @@ def hash_file(path):
     return sha.hexdigest(), md5.hexdigest(), signature(after)
 
 
-def load_manifest(path):
+def load_manifest(path, expected=None):
+    expected = EXPECTED if expected is None else expected
     path = Path(path).resolve()
     raw = path.read_bytes()
     manifest = json.loads(raw)
@@ -197,15 +199,15 @@ def load_manifest(path):
         key = (row["dataset"], row["partition"])
         name = row["filename"]
         source = Path(row["final_path"])
-        if key in seen or EXPECTED.get(key) != name or source.resolve().parent != path.parent or source.name != name or source.is_symlink():
-            raise DriveError("Manifest must identify exactly the four expected local archives")
+        if key in seen or expected.get(key) != name or source.resolve().parent != path.parent or source.name != name or source.is_symlink():
+            raise DriveError("Manifest must identify the expected local archives for the selected profile")
         sha, md5, signature = hash_file(source)
         if sha != row["sha256"] or source.stat().st_size != int(row["bytes"]):
             raise DriveError("Source archive does not match the final manifest")
         records.append(dict(row, md5=md5, signature=signature))
         seen.add(key)
-    if seen != set(EXPECTED):
-        raise DriveError("Manifest must contain all four expected archives")
+    if seen != set(expected):
+        raise DriveError("Manifest must contain all expected archives for the selected profile")
     return hashlib.sha256(raw).hexdigest(), records
 
 
@@ -386,16 +388,21 @@ def upload_one(client, checkpoint, row, parent, chunk_size, progress):
 
 
 def upload_packs(manifest, token_file, checkpoint_path, root_folder=ROOT_FOLDER, test_folder=TEST_FOLDER,
-                 chunk_size=64 * 1024 * 1024, client=None, progress=lambda value: None, only=None):
+                 chunk_size=64 * 1024 * 1024, client=None, progress=lambda value: None, only=None, profile="composite"):
     if chunk_size <= 0 or chunk_size % (256 * 1024):
         raise DriveError("Upload chunk size must be a positive multiple of 256 KiB")
-    manifest_sha, records = load_manifest(manifest)
+    if profile not in PROFILES:
+        raise DriveError("Unknown upload profile")
+    expected = PROFILES[profile]
+    manifest_sha, records = load_manifest(manifest, expected)
     if only is not None:
         names = set(only)
-        if not names or not names <= set(EXPECTED.values()):
-            raise DriveError("Selected upload filenames must belong to the four-file manifest")
+        if not names or not names <= set(expected.values()):
+            raise DriveError("Selected upload filenames must belong to the selected profile")
         records = [row for row in records if row["filename"] in names]
     binding = {"manifest_sha256": manifest_sha, "root_folder": root_folder, "test_folder": test_folder}
+    if profile != "composite":
+        binding["profile"] = profile
     client = client or DriveClient(token_file)
     with Checkpoint(checkpoint_path).locked() as checkpoint:
         if checkpoint.data and (checkpoint.data.get("schema_version") != 1 or checkpoint.data.get("binding") != binding):
@@ -440,7 +447,7 @@ def upload_packs(manifest, token_file, checkpoint_path, root_folder=ROOT_FOLDER,
             mffi = mffi_folder(client, checkpoint, root_folder)
         result = [upload_one(client, checkpoint, row, test_folder if row["partition"] == "test" else mffi,
                              chunk_size, progress) for row in records]
-        complete = all(checkpoint.data["files"].get(name, {}).get("complete", False) for name in EXPECTED.values())
+        complete = all(checkpoint.data["files"].get(name, {}).get("complete", False) for name in expected.values())
         return {"complete": complete, "selected_complete": True, "manifest_sha256": manifest_sha, "files": result,
                 "archives": len(result), "total_bytes": sum(item["bytes"] for item in result)}
 
@@ -453,12 +460,13 @@ def main():
     parser.add_argument("--root-folder", default=ROOT_FOLDER)
     parser.add_argument("--test-folder", default=TEST_FOLDER)
     parser.add_argument("--chunk-mib", type=int, choices=(32, 64), default=64)
-    parser.add_argument("--only", nargs="+", choices=sorted(EXPECTED.values()))
+    parser.add_argument("--profile", choices=sorted(PROFILES), default="composite")
+    parser.add_argument("--only", nargs="+", choices=sorted({name for values in PROFILES.values() for name in values.values()}))
     args = parser.parse_args()
     try:
         result = upload_packs(args.manifest, args.token_file, args.checkpoint, args.root_folder,
                               args.test_folder, args.chunk_mib * 1024 * 1024,
-                              progress=lambda value: print(json.dumps(value), flush=True), only=args.only)
+                              progress=lambda value: print(json.dumps(value), flush=True), only=args.only, profile=args.profile)
         print(json.dumps(result, indent=2), flush=True)
     except DriveError as error:
         print(str(error), file=sys.stderr)

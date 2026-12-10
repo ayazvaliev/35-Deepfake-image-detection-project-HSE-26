@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "mode": "fixed_final_test_packs",
+  "seed": 42,
+  "selection_mode": "validated_pinned_selection_without_resampling",
+  "input_rows": 564755,
+  "selected_rows": 4000,
+  "selection_sha256": "d5d9738ec14552bc5e89421d719cc9dcbe51276be9cd9f37369681b5188089d1",
+  "class_counts": [
+    {
+      "dataset": "openforensics",
+      "partition": "test",
+      "target": 0,
+      "rows": 2000
+    },
+    {
+      "dataset": "openforensics",
+      "partition": "test",
+      "target": 1,
+      "rows": 2000
+    }
+  ],
+  "df40_fake_method_quotas": {},
+  "cross_train_validation_overlaps": {
+    "group_id": 0,
+    "image_sha256": 0,
+    "decoded_sha256": 0,
+    "crop_sha256": 0
+  },
+  "selected_group_repetitions": 0,
+  "selected_image_repetitions": 0,
+  "real_generator_in_labels": "empty",
+  "unknown_fake_generator": "unknown",
+  "crop_pixel_identity_required": true,
+  "original_png_byte_identity_claimed": false,
+  "neural_inference": false,
+  "input_manifest_sha256": "762ce7c0fa8db865cc4171a61dc1a5926b56c5eff8fdf0c65da4fc6b21c6f16f",
+  "input_manifest": "/home/valievayaz/deepfake_test_packs_20261210/inputs/composite_full_splits.tsv.gz",
+  "pinned_selection_file_sha256": "f5661f5da00c856b2829f65399f2d5c1b9d84dc5f2a46382ef9485a0d5fd3bfc",
+  "source_master_selection_rows": 10155,
+  "source_master_semantic_sha256": "539c94ba67a65e5c86d39e73b26dc80ce2bef1302b8cbb86b793f27c84d00983",
+  "source_master_selection": "/home/valievayaz/deepfake_test_packs_20261210/packs/selection.parquet",
+  "all_prior_selection_columns_equal": true,
+  "exact_prior_selection_columns": 80,
+  "resampling": false,
+  "builder_source_sha256": "76547a019edc12c7ccb7c1700d523439cc6734c3aa57c2861e7e9fbfb181b0f6",
+  "selection_file_sha256": "27ff28efd95ea6b95714d9db8ca1c3eef25752abe6d4afd8136efa894b02305e",
+  "selection_bytes": 3233300
+}
