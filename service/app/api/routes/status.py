@@ -1,26 +1,28 @@
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Response
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.api.dependencies import DbSession, SettingsDep
+from app.api.dependencies import DbSession
 from app.schemas.api import HealthResponse, InfoResponse, ModelResponse
+from app.services.registry import ModelRegistryDep
 
 router = APIRouter(tags=["service"])
 
 
 @router.get("/info", response_model=InfoResponse)
-def info() -> InfoResponse:
+def info(registry: ModelRegistryDep) -> InfoResponse:
     return InfoResponse(
         name="Deepfake image detector",
         description="Classifies facial images as real or manipulated",
-        model_architecture="ResNet-18",
+        model_architecture=registry.default.architecture,
+        model_version=registry.default_version,
         input="JPEG, PNG or WebP image",
     )
 
 
 @router.get("/health", response_model=HealthResponse, responses={503: {"model": HealthResponse}})
-def health(request: Request, response: Response, db: DbSession) -> HealthResponse:
-    model_ready = request.app.state.predictor is not None
+def health(registry: ModelRegistryDep, response: Response, db: DbSession) -> HealthResponse:
+    model_ready = registry.default.predictor is not None
     try:
         db.execute(text("SELECT 1"))
     except SQLAlchemyError:
@@ -30,12 +32,13 @@ def health(request: Request, response: Response, db: DbSession) -> HealthRespons
 
 
 @router.get("/models", response_model=list[ModelResponse])
-def models(request: Request, settings: SettingsDep) -> list[ModelResponse]:
+def models(registry: ModelRegistryDep) -> list[ModelResponse]:
     return [
         ModelResponse(
-            version=settings.model_version,
-            architecture="ResNet-18",
-            threshold=settings.model_threshold,
-            ready=request.app.state.predictor is not None,
+            version=version,
+            architecture=entry.architecture,
+            threshold=entry.threshold,
+            ready=entry.predictor is not None,
         )
+        for version, entry in registry.items()
     ]

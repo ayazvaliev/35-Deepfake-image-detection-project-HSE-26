@@ -16,6 +16,7 @@ class InfoResponse(BaseModel):
     name: str
     description: str
     model_architecture: str
+    model_version: str
     input: str
 
 
