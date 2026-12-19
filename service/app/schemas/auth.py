@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, StringConstraints, field_validator
 
 Username = Annotated[
     str,
@@ -32,3 +32,26 @@ class UserRead(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: Literal["bearer"] = "bearer"
+
+
+class AccessTokenClaims(BaseModel):
+    model_config = ConfigDict(strict=True)
+
+    sub: str
+    iat: int
+    exp: int
+    account: str = Field(min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$")
+
+    @field_validator("sub")
+    @classmethod
+    def validate_subject(cls, value: str) -> str:
+        if not value.isascii() or not value.isdecimal():
+            raise ValueError("Invalid token subject")
+        user_id = int(value)
+        if user_id < 1 or user_id > 2**31 - 1 or str(user_id) != value:
+            raise ValueError("Invalid token subject")
+        return value
+
+    @property
+    def user_id(self) -> int:
+        return int(self.sub)

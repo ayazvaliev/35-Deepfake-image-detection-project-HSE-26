@@ -1,3 +1,5 @@
+import hashlib
+import hmac
 from datetime import UTC, datetime, timedelta
 
 import jwt
@@ -5,13 +7,14 @@ from fastapi import HTTPException, status
 from jwt.exceptions import InvalidTokenError
 from pwdlib import PasswordHash
 from pwdlib.exceptions import UnknownHashError
+from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.db.models import User
-from app.schemas.auth import UserCreate
+from app.schemas.auth import AccessTokenClaims, UserCreate
 
 password_hash = PasswordHash.recommended()
 dummy_password_hash = password_hash.hash("authentication-timing-placeholder")
@@ -72,35 +75,42 @@ def authenticate_user(db: Session, username: str, password: str) -> User | None:
     return user
 
 
-def create_access_token(user_id: int, settings: Settings) -> str:
+def account_fingerprint(user: User, settings: Settings) -> str:
+    secret = get_jwt_secret(settings).encode("utf-8")
+    identity = b"\0".join(
+        [
+            b"deepfake-service:account-binding:v1",
+            str(user.id).encode("ascii"),
+            user.hashed_password.encode("utf-8"),
+        ]
+    )
+    return hmac.new(secret, identity, hashlib.sha256).hexdigest()
+
+
+def create_access_token(user: User, settings: Settings) -> str:
     secret = get_jwt_secret(settings)
     issued_at = datetime.now(UTC)
     return jwt.encode(
         {
-            "sub": str(user_id),
+            "sub": str(user.id),
             "iat": issued_at,
             "exp": issued_at + timedelta(minutes=settings.jwt_ttl_minutes),
+            "account": account_fingerprint(user, settings),
         },
         secret,
         algorithm="HS256",
     )
 
 
-def decode_access_token(token: str, settings: Settings) -> int:
+def decode_access_token(token: str, settings: Settings) -> AccessTokenClaims:
     secret = get_jwt_secret(settings)
     try:
         payload = jwt.decode(
             token,
             secret,
             algorithms=["HS256"],
-            options={"require": ["sub", "exp", "iat"]},
+            options={"require": ["sub", "exp", "iat", "account"]},
         )
-        subject = payload["sub"]
-        if not isinstance(subject, str) or not subject.isascii() or not subject.isdecimal():
-            raise credentials_error()
-        user_id = int(subject)
-        if user_id <= 0 or str(user_id) != subject:
-            raise credentials_error()
-    except (InvalidTokenError, ValueError, OverflowError):
+        return AccessTokenClaims.model_validate(payload)
+    except (InvalidTokenError, ValidationError, ValueError, OverflowError):
         raise credentials_error() from None
-    return user_id

@@ -1,3 +1,4 @@
+import hmac
 from typing import Annotated
 
 from fastapi import Depends
@@ -7,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings, get_app_settings
 from app.db.models import User
 from app.db.session import get_db
-from app.services.auth import credentials_error, decode_access_token
+from app.services.auth import account_fingerprint, credentials_error, decode_access_token
 
 DbSession = Annotated[Session, Depends(get_db)]
 SettingsDep = Annotated[Settings, Depends(get_app_settings)]
@@ -20,9 +21,9 @@ def get_current_user(
     db: DbSession,
     settings: SettingsDep,
 ) -> User:
-    user_id = decode_access_token(token, settings)
-    user = db.get(User, user_id)
-    if user is None:
+    claims = decode_access_token(token, settings)
+    user = db.get(User, claims.user_id)
+    if user is None or not hmac.compare_digest(claims.account, account_fingerprint(user, settings)):
         raise credentials_error()
     return user
 
