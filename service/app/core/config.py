@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     model_version: str = Field(default="ft_flip_1.0_42", min_length=1, max_length=100)
     model_weights_path: Path | None = None
     model_metadata_path: Path | None = None
+    yunet_model_path: Path | None = None
+    model_cpu_threads: int = Field(default=1, ge=1, le=8)
     model_threshold: float = Field(default=0.962291, ge=0, le=1)
     max_upload_bytes: int = Field(default=10 * 1024 * 1024, gt=0)
 

@@ -2,7 +2,7 @@ from pathlib import PurePosixPath
 from time import perf_counter
 from typing import Annotated, cast
 
-from fastapi import APIRouter, File, HTTPException, Path, Query, Request, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Path, Query, Request, UploadFile
 
 from app.api.dependencies import CurrentUser, DbSession, SettingsDep
 from app.db.models import Prediction, PredictionState
@@ -22,6 +22,7 @@ def forward(
     user: CurrentUser,
     db: DbSession,
     settings: SettingsDep,
+    precropped: Annotated[bool, Form(description="Image already contains a prepared face crop")] = False,
 ) -> PredictionResponse:
     started = perf_counter()
     data = file.file.read(settings.max_upload_bytes + 1)
@@ -34,7 +35,7 @@ def forward(
     predictor = cast(Predictor | None, request.app.state.predictor)
     if predictor is None:
         raise HTTPException(503, "The prediction model is unavailable")
-    result = predictor.predict(image)
+    result = predictor.predict(image, precropped=precropped)
     probability = result.probability
     if probability is None:
         state = PredictionState.INSUFFICIENT

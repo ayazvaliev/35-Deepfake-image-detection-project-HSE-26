@@ -12,11 +12,28 @@ from app.services.inference import Predictor
 def create_app(settings: Settings | None = None, predictor: Predictor | None = None) -> FastAPI:
     config = settings if settings is not None else get_settings()
 
+    def load_predictor() -> Predictor | None:
+        if predictor is not None:
+            return predictor
+        if config.model_weights_path is None and config.yunet_model_path is None:
+            return None
+        if config.model_weights_path is None or config.yunet_model_path is None:
+            raise RuntimeError("Set MODEL_WEIGHTS_PATH and YUNET_MODEL_PATH together")
+        from app.services.face_crop import FaceCropper
+        from app.services.resnet import ResNetPredictor
+
+        return ResNetPredictor(
+            config.model_weights_path,
+            FaceCropper(config.yunet_model_path),
+            cpu_threads=config.model_cpu_threads,
+        )
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         database = Database(config.database_url, echo=config.database_echo)
         app.state.database = database
         try:
+            app.state.predictor = load_predictor()
             yield
         finally:
             database.dispose()

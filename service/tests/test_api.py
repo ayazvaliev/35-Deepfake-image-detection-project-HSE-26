@@ -19,7 +19,7 @@ SECRET = "service-test-secret-with-at-least-32-characters"
 
 
 class FixturePredictor:
-    def predict(self, image: Image.Image) -> InferenceResult:
+    def predict(self, image: Image.Image, *, precropped: bool = False) -> InferenceResult:
         assert image.mode == "RGB"
         assert image.size == (32, 32)
         return InferenceResult(probability=0.98, face=FaceBox(x=2, y=3, w=15, h=16))
@@ -39,7 +39,13 @@ def settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Settin
     config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
     try:
         command.upgrade(config, "head")
-        yield Settings(database_url=url, jwt_secret=SecretStr(SECRET), model_threshold=0.962291)
+        yield Settings(
+            database_url=url,
+            jwt_secret=SecretStr(SECRET),
+            model_threshold=0.962291,
+            model_weights_path=None,
+            yunet_model_path=None,
+        )
     finally:
         get_settings.cache_clear()
 
