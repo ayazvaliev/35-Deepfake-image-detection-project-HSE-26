@@ -2,11 +2,11 @@ from pathlib import PurePosixPath
 from time import perf_counter
 from typing import Annotated
 
-from fastapi import APIRouter, File, Form, HTTPException, Path, Query, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
 from app.api.dependencies import CurrentUser, DbSession, SettingsDep
 from app.db.models import Prediction, PredictionState
-from app.schemas.api import DeletedResponse, ErrorResponse, HistoryResponse, PredictionResponse, StatsResponse
+from app.schemas.api import ErrorResponse, PredictionResponse
 from app.services import history
 from app.services.inference import ImageInputError, decode_image
 from app.services.registry import ModelRegistryDep
@@ -72,33 +72,3 @@ def forward(
     db.commit()
     db.refresh(row)
     return history.prediction_response(row)
-
-
-@router.get("/history", response_model=HistoryResponse)
-def get_history(
-    user: CurrentUser,
-    db: DbSession,
-    limit: Annotated[int, Query(ge=1, le=100)] = 20,
-    offset: Annotated[int, Query(ge=0)] = 0,
-    state: PredictionState | None = None,
-    model_version: Annotated[str | None, Query(min_length=1, max_length=100)] = None,
-) -> HistoryResponse:
-    return history.list_history(db, user.id, limit, offset, state, model_version)
-
-
-@router.get("/history/{id}", response_model=PredictionResponse, responses={404: {"model": ErrorResponse}})
-def get_prediction(id: Annotated[int, Path(gt=0)], user: CurrentUser, db: DbSession) -> PredictionResponse:
-    row = history.get_prediction(db, user.id, id)
-    if row is None:
-        raise HTTPException(404, "Prediction not found")
-    return history.prediction_response(row)
-
-
-@router.delete("/history", response_model=DeletedResponse)
-def delete_history(user: CurrentUser, db: DbSession) -> DeletedResponse:
-    return DeletedResponse(deleted=history.delete_history(db, user.id))
-
-
-@router.get("/stats", response_model=StatsResponse)
-def stats(user: CurrentUser, db: DbSession) -> StatsResponse:
-    return history.prediction_stats(db, user.id)

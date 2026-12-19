@@ -41,6 +41,7 @@ class FaceBox(BaseModel):
 
 
 class PredictionResponse(BaseModel):
+    note: str | None = None
     id: int
     created_at: datetime
     filename: str

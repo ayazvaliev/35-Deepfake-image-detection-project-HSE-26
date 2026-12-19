@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api.routes import auth, predictions, status
+from app.api.routes import auth, history, predictions, status
 from app.core.config import Settings, get_settings
 from app.db.session import Database
 from app.services.inference import Predictor
@@ -60,6 +60,7 @@ def create_app(
     app.include_router(status.router)
     app.include_router(auth.router)
     app.include_router(predictions.router)
+    app.include_router(history.router)
     return app
 
 
