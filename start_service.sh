@@ -7,6 +7,7 @@ python_bin="${SERVICE_PYTHON:-python3}"
 export SERVICE_PORT="${SERVICE_PORT:-8000}"
 wait_timeout="${SERVICE_WAIT_TIMEOUT:-300}"
 build_network="${SERVICE_BUILD_NETWORK:-}"
+fetch_models="${SERVICE_FETCH_MODELS:-1}"
 
 fail() {
     printf '[service] %s\n' "$*" >&2
@@ -18,6 +19,7 @@ fail() {
 (( 10#$SERVICE_PORT >= 1 && 10#$SERVICE_PORT <= 65535 )) || fail "SERVICE_PORT должен быть от 1 до 65535."
 [[ "$wait_timeout" =~ ^[1-9][0-9]*$ ]] || fail "SERVICE_WAIT_TIMEOUT должен быть положительным числом."
 [[ -z "$build_network" || "$build_network" == host ]] || fail "SERVICE_BUILD_NETWORK поддерживает только host."
+[[ "$fetch_models" == 0 || "$fetch_models" == 1 ]] || fail "SERVICE_FETCH_MODELS должен быть 0 или 1."
 if [[ -n "${COMPOSE_PROJECT_NAME:-}" ]]; then
     [[ "$COMPOSE_PROJECT_NAME" =~ ^[a-z0-9][a-z0-9_-]*$ ]] || fail "Некорректный COMPOSE_PROJECT_NAME."
 fi
@@ -43,7 +45,9 @@ else
 fi
 
 printf '[service] Проверяю модели и их SHA256.\n'
-"$python_bin" "$service_dir/download_models.py"
+if [[ "$fetch_models" == 1 ]]; then
+    "$python_bin" "$service_dir/download_models.py"
+fi
 "$python_bin" - "$service_dir" <<'PY'
 import os
 from pathlib import Path
@@ -56,6 +60,16 @@ import tempfile
 service = Path(sys.argv[1])
 metadata = runpy.run_path(str(service / "download_models.py"))
 artifacts = metadata["ARTIFACTS"]
+for name, _, expected in metadata["FILES"]:
+    path = artifacts / name
+    if not path.is_file():
+        raise SystemExit(
+            f"Нет модели {name}. Выполните ячейку загрузки моделей в ноутбуке "
+            "или уберите SERVICE_FETCH_MODELS=0 для автозагрузки."
+        )
+    if metadata["sha256"](path) != expected:
+        raise SystemExit(f"{name}: локальный SHA256 не совпадает с ожидаемым.")
+print("[service] Все локальные модели прошли SHA256-проверку.")
 paths = [(artifacts, 0o555)] + [(artifacts / item[0], 0o444) for item in metadata["FILES"]]
 for path, required in paths:
     info = path.lstat()

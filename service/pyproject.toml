@@ -24,6 +24,7 @@ dependencies = [
 [project.optional-dependencies]
 inference = ["torch==2.10.0", "torchvision==0.25.0"]
 dev = ["pytest>=8,<10", "httpx>=0.28,<1", "ruff>=0.11,<1", "mypy>=1.15,<3"]
+demo = ["gdown>=5.2,<7", "ipykernel>=6,<8", "jupyterlab>=4,<5", "nbconvert>=7,<8"]
 
 [tool.setuptools.packages.find]
 include = ["app*"]
