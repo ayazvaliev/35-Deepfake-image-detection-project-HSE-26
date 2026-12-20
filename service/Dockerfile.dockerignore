@@ -1,0 +1,14 @@
+**
+!service/
+!service/pyproject.toml
+!service/app/
+!service/app/**
+!service/alembic.ini
+!service/migrations/
+!service/migrations/**
+!src/
+!src/preprocessing/
+!src/preprocessing/__init__.py
+!src/preprocessing/face_geometry.py
+!src/preprocessing/yunet.py
+**/__pycache__/

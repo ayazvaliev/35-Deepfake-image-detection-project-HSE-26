@@ -144,6 +144,17 @@ FFT + логрегрессия  →  ResNet-18: простой подход и  
 - `GET /info`, `GET /health`, `GET /models`, `GET /history` с фильтрами и пагинацией, `DELETE /history` по JWT.
 - База данных через SQLAlchemy и Alembic, авторизация JWT, Docker Compose, тесты на pytest.
 
+### Как работает сервис
+
+Сервис FastAPI принимает фото после входа по JWT. YuNet находит подходящее лицо, общий препроцессинг вырезает кроп 256×256, ResNet-18 получает RGB-вход 224×224 и считает скор на CPU. Версия и порог берутся из реестра. Результат с рамкой и задержкой сохраняется в истории пользователя через SQLAlchemy. Docker Compose поднимает API и PostgreSQL, а Alembic применяет миграции перед стартом.
+
+Самостоятельно поднять сервис и проверить его работу можно через [service_demo.ipynb](service_demo.ipynb). Ноутбук скачивает артефакты, запускает Compose и показывает результаты проверок API, JWT, PostgreSQL и логов.
+
+- [Общая инструкция запуска и предобработка](service/README.md)
+- [Реестр моделей, /info, /models и /forward](service/docs/models/README.md)
+- [История, фильтры, удаление и /stats](service/docs/history/README.md)
+- [JWT и проверки API](service/docs/auth/README.md)
+
 ## 🗓 План работ
 
 | № | Этап | Сроки | Статус | Результат |
