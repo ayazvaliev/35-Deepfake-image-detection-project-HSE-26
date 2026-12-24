@@ -1,5 +1,6 @@
 import os
 import random
+import sys
 from pathlib import Path
 
 import cv2
@@ -157,6 +158,42 @@ def score_images(weights_path, images, jpeg_quality=None, batch_size=64, num_wor
     rows = np.arange(len(images))
     return predict(model, make_loader(images, rows, np.zeros(len(images)), batch_size=batch_size,
                                       num_workers=num_workers, jpeg_quality=jpeg_quality))
+
+
+def crop_faces(paths, out_dir, yunet_path):
+    root = Path(__file__).resolve().parents[2]
+    for path in (str(root), str(root / "service")):
+        if path not in sys.path:
+            sys.path.append(path)
+    from app.services.face_crop import FaceCropper
+    from app.services.inference import decode_image
+
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    cropper = FaceCropper(Path(yunet_path))
+    crops = []
+    for index, path in enumerate(paths):
+        image = np.asarray(decode_image(Path(path).read_bytes()).convert("RGB"))
+        face = cropper.crop(image)
+        if face is None:
+            crops.append(None)
+            continue
+        crop_path = out_dir / f"{index}.png"
+        cv2.imwrite(str(crop_path), cv2.cvtColor(face.image, cv2.COLOR_RGB2BGR))
+        crops.append(crop_path)
+    return crops
+
+
+def crop_scores(weights_path, images, table, yunet_path, crop_dir, out_dir, name):
+    rows = part_rows(table, ["valid", "test"])
+    crops = crop_faces([images[row] for row in rows], crop_dir, yunet_path)
+    found = np.array([crop is not None for crop in crops])
+    scores = np.full(len(rows), np.nan)
+    scores[found] = score_images(weights_path, [crop for crop in crops if crop is not None])
+    frame = pd.DataFrame({"row": rows, "part": table["part"].to_numpy()[rows], "label": table["label"].to_numpy()[rows],
+                          "score": scores, "face_found": found})
+    frame.to_csv(Path(out_dir) / f"{name}_crop_scores.csv.gz", index=False)
+    return frame
 
 
 def train_epoch(model, batches, optimizer, criterion):
