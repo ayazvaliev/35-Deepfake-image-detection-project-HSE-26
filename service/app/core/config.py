@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     model_metadata_path: Path | None = None
     yunet_model_path: Path | None = None
     model_cpu_threads: int = Field(default=1, ge=1, le=8)
-    model_threshold: float = Field(default=0.962291, ge=0, le=1)
+    model_threshold: float = Field(default=0.140221, ge=0, le=1)
     max_upload_bytes: int = Field(default=10 * 1024 * 1024, gt=0)
 
 
