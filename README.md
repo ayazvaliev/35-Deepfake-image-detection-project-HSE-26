@@ -11,7 +11,7 @@
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
-![Status](https://img.shields.io/badge/статус-чекпойнт_3-yellow)
+![Status](https://img.shields.io/badge/статус-чекпойнт_4-yellow)
 
 </div>
 
@@ -139,7 +139,7 @@ FFT + логрегрессия  →  ResNet-18: простой подход и  
 
 **Чекпойнт 3 – базовая нейросеть** – выполнен 10 декабря: [ML.ipynb](ML.ipynb), итоги – в разделе «Результаты базовой нейросети».
 
-**Чекпойнт 4 – сервис на FastAPI, срок 20 декабря.**
+**Чекпойнт 4 – сервис на FastAPI** – выполнен 24 декабря: [service/README.md](service/README.md).
 - `POST /forward`: фото → поиск лица → кроп → модель → одно из трёх состояний, вероятность, порог, версия модели.
 - `GET /info`, `GET /health`, `GET /models`, `GET /history` с фильтрами и пагинацией, `DELETE /history` по JWT.
 - База данных через SQLAlchemy и Alembic, авторизация JWT, Docker Compose, тесты на pytest.
@@ -174,7 +174,7 @@ FFT + логрегрессия  →  ResNet-18: простой подход и  
 | 1 | Старт и планирование | до 6 октября | ✅ | Тема, план, репозиторий, README |
 | 2 | EDA и препроцессинг | до 10 ноября | ✅ | [EDA.ipynb](EDA.ipynb), общий датасет и сплиты, проверка утечек и шорткатов, [PDF](docs/practical_applicability.pdf) |
 | 3 | Базовая нейросеть | до 10 декабря | ✅ | [ML.ipynb](ML.ipynb): ResNet-18 на 140k, сравнение с простым подходом, перенос на DF40, MFFI и OpenForensics |
-| 4 | ML-сервис | до 20 декабря | ⏳ | FastAPI + Docker, три состояния, кроп лица, история, JWT |
+| 4 | ML-сервис | до 20 декабря | ✅ | FastAPI + Docker, три состояния, кроп лица, история, JWT |
 | 🎤 | Промежуточная защита | 10–15 января | ⏳ | Результаты осени, демо сервиса, план на весну |
 | 5 | Улучшение модели | до 15 марта | ⏳ | Общая модель на всех источниках, эмбеддинги CLIP, устойчивость, калибровка |
 | 6 | Нейросети | до 5 мая | ⏳ | Fine-tuning, сравнение ML и DL |
@@ -190,7 +190,7 @@ gantt
     1 Старт и планирование      :done, cp1, 2026-09-28, 2026-10-06
     2 EDA и препроцессинг       :done, cp2, 2026-10-07, 2026-11-10
     3 Базовая нейросеть         :done, cp3, 2026-11-11, 2026-12-10
-    4 ML-сервис                 :active, cp4, 2026-12-11, 2026-12-20
+    4 ML-сервис                 :done, cp4, 2026-12-11, 2026-12-20
     Промежуточная защита        :milestone, m1, 2027-01-10, 0d
     section Весна
     5 Улучшение модели          :cp5, 2027-01-16, 2027-03-15
